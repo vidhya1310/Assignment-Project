@@ -1,0 +1,26 @@
+{% extends "listings/base.html" %}
+{% block title %}Nearby PGs | StayFinder{% endblock %}
+{% block content %}
+<section class="page-head">
+    <p class="eyebrow">EXPLORE YOUR AREA</p>
+    <h1>Find PGs nearby</h1>
+    <p>Enter coordinates and a search radius to find nearby accommodation.</p>
+</section>
+<form method="get" class="filter-form">
+    <input name="lat" type="number" step="any" placeholder="Latitude" value="{{ lat }}" required>
+    <input name="lng" type="number" step="any" placeholder="Longitude" value="{{ lng }}" required>
+    <input name="radius_km" type="number" step="0.1" min="0" placeholder="Radius in km" value="{{ radius }}" required>
+    <button class="btn" type="submit">Find nearby</button>
+</form>
+<p class="muted">Default coordinates are Ahmedabad city centre. Add latitude and longitude to PG records to include them in results.</p>
+<div class="simple-list">
+    {% for item in pgs %}
+        <article class="list-row">
+            <div><h2><a href="{% url 'pg_detail' item.pg.pk %}">{{ item.pg.name }}</a></h2><p>{{ item.pg.locality }} · ₹{{ item.pg.monthly_rent }}/month</p></div>
+            <strong>{{ item.distance }} km away</strong>
+        </article>
+    {% empty %}
+        <p class="empty-state">No PGs found within this radius. Try a larger radius or add coordinates to PG listings.</p>
+    {% endfor %}
+</div>
+{% endblock %}

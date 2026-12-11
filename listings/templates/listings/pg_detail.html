@@ -1,0 +1,50 @@
+{% extends "listings/base.html" %}
+{% block title %}{{ pg.name }} | StayFinder{% endblock %}
+{% block content %}
+<section class="detail-layout">
+    <div class="detail-media">
+        {% if pg.photo %}<img class="detail-image" src="{{ pg.photo.url }}" alt="{{ pg.name }}">
+        {% else %}<div class="detail-placeholder">StayFinder</div>{% endif %}
+    </div>
+    <div class="detail-copy">
+        <span class="tag">{{ pg.get_gender_type_display }}</span>
+        <h1>{{ pg.name }}</h1>
+        <p class="muted">{{ pg.locality.name }}, {{ pg.locality.city }}{% if pg.address %} · {{ pg.address }}{% endif %}</p>
+        <p class="price">₹{{ pg.monthly_rent }} <small>/ month per bed</small></p>
+        <p>{{ pg.description|default:"Comfortable accommodation with convenient access to nearby facilities." }}</p>
+        <ul class="detail-facts">
+            <li><strong>PG ID:</strong> {{ pg.pk }}</li>
+            <li><strong>Available beds:</strong> {{ pg.available_beds }}</li>
+            <li><strong>Residents:</strong> {{ pg.get_gender_type_display }}</li>
+            <li><strong>Address:</strong> {{ pg.address|default:"Not provided" }}</li>
+            <li><strong>Amenities:</strong> {{ pg.amenities|default:"Contact owner for details" }}</li>
+            <li><strong>Latitude:</strong> {{ pg.latitude|default:"Not provided" }}</li>
+            <li><strong>Longitude:</strong> {{ pg.longitude|default:"Not provided" }}</li>
+            {% if pg.owner %}<li><strong>Listed by:</strong> {{ pg.owner.username }}</li>{% endif %}
+        </ul>
+        <button id="yearlyBtn" class="btn secondary" type="button" data-rent="{{ pg.monthly_rent }}">Show yearly rent</button>
+        <p id="yearlyResult" aria-live="polite"></p>
+        {% if user.is_authenticated %}
+            <form method="post" action="{% url 'book_pg' pg.pk %}">{% csrf_token %}<button class="btn" type="submit" {% if pg.available_beds < 1 %}disabled{% endif %}>Reserve a bed · ₹1,000 token</button></form>
+        {% else %}<a class="btn" href="{% url 'login' %}">Login to reserve</a>{% endif %}
+        {% if user.is_authenticated and perms.listings.change_pg and pg.owner_id == user.id %}
+            <div class="form-actions"><a href="{% url 'edit_pg' pg.pk %}">Edit PG</a><a href="{% url 'delete_pg' pg.pk %}">Delete PG</a></div>
+        {% endif %}
+        {% if pg.latitude and pg.longitude %}
+            <h2>Location</h2>
+            <iframe class="map" title="Map showing {{ pg.name }}" loading="lazy" src="https://maps.google.com/maps?q={{ pg.latitude }},{{ pg.longitude }}&z=15&output=embed"></iframe>
+        {% else %}
+            <p class="muted">No location yet.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+    const yearlyButton = document.getElementById("yearlyBtn");
+    yearlyButton.addEventListener("click", function () {
+        const monthlyRent = Number(this.dataset.rent);
+        document.getElementById("yearlyResult").textContent = "Yearly rent: ₹" + (monthlyRent * 12).toLocaleString("en-IN");
+    });
+</script>
+{% endblock %}

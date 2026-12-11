@@ -1,0 +1,26 @@
+{% extends "listings/base.html" %}
+{% block title %}{{ title }} | StayFinder{% endblock %}
+{% block content %}
+<section class="form-card wide-form">
+    <p class="eyebrow">OWNER WORKSPACE</p>
+    <h1>{{ title }}</h1>
+    <p class="muted">Enter accurate details so tenants can compare your accommodation.</p>
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+            <div class="field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}
+                {% for error in field.errors %}<small class="error">{{ error }}</small>{% endfor %}
+            </div>
+        {% endfor %}
+        <div class="form-actions">
+            <button type="submit" class="btn">Save</button>
+            <a class="btn secondary" href="{% url 'pg_list' %}">Cancel</a>
+        </div>
+    </form>
+    {% if title == "Add PG" or title == "Edit PG" %}<p class="form-note">Need another area? <a href="{% url 'add_locality' %}">Add a locality</a>.</p>{% endif %}
+</section>
+{% endblock %}

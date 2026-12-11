@@ -1,0 +1,15 @@
+{% extends "listings/base.html" %}
+{% block title %}Owner Dashboard | StayFinder{% endblock %}
+{% block content %}
+<section class="page-head"><p class="eyebrow">OWNER WORKSPACE</p><h1>Owner dashboard</h1><p>Manage your PG listings and available beds.</p></section>
+<div class="stat-row">
+    <div class="stat"><b>{{ pgs|length }}</b><span>My PG listings</span></div>
+    <div class="stat"><b>{{ total_beds }}</b><span>Available beds</span></div>
+</div>
+<p><a class="btn" href="{% url 'add_pg' %}">+ Add PG</a></p>
+<div class="simple-list">
+    {% for pg in pgs %}
+        <p><a href="{% url 'pg_detail' pg.pk %}">{{ pg.name }}</a> · ₹{{ pg.monthly_rent }} · {{ pg.available_beds }} beds</p>
+    {% empty %}<p>You have not added any PG yet.</p>{% endfor %}
+</div>
+{% endblock %}

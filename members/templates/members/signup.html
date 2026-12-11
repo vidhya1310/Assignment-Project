@@ -1,0 +1,22 @@
+{% extends "listings/base.html" %}
+{% block title %}Create account | StayFinder{% endblock %}
+{% block content %}
+<section class="form-card">
+    <p class="eyebrow">JOIN STAYFINDER</p>
+    <h1>Create your account</h1>
+    <p class="muted">Choose Tenant to find a PG or Owner to manage PG listings.</p>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<small class="help-text">{{ field.help_text|safe }}</small>{% endif %}
+                {% for error in field.errors %}<small class="error">{{ error }}</small>{% endfor %}
+            </div>
+        {% endfor %}
+        <button class="btn" type="submit">Create account</button>
+    </form>
+    <p>Already registered? <a href="{% url 'login' %}">Login</a></p>
+</section>
+{% endblock %}

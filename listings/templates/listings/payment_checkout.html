@@ -1,0 +1,47 @@
+{% extends "listings/base.html" %}
+{% block title %}Complete Payment | StayFinder{% endblock %}
+{% block content %}
+<section class="form-card">
+    <p class="eyebrow">SECURE PAYMENT</p>
+    <h1>Pay ₹{{ booking.token_amount }}</h1>
+    <p>PG: <strong>{{ booking.pg.name }}</strong></p>
+    <p>Booking #{{ booking.pk }}</p>
+    <p class="muted">Razorpay secure checkout will open. Do not refresh this page during payment.</p>
+    <button class="btn" id="rzp-button" type="button">Open Razorpay Checkout</button>
+    <p><a href="{% url 'booking_detail' booking.pk %}">Cancel and go back</a></p>
+</section>
+<form id="payment-verify-form" method="post" action="{% url 'payment_success' booking.pk %}" hidden>
+    {% csrf_token %}
+    <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id">
+    <input type="hidden" name="razorpay_order_id" id="razorpay_order_id">
+    <input type="hidden" name="razorpay_signature" id="razorpay_signature">
+</form>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+(function () {
+    const options = {
+        key: "{{ razorpay_key_id|escapejs }}",
+        amount: "{{ amount_paise }}",
+        currency: "INR",
+        name: "StayFinder",
+        description: "PG booking token - {{ booking.pg.name|escapejs }}",
+        order_id: "{{ razorpay_order_id|escapejs }}",
+        prefill: {
+            name: "{{ customer_name|escapejs }}",
+            email: "{{ customer_email|escapejs }}"
+        },
+        theme: { color: "#2563eb" },
+        handler: function (response) {
+            document.getElementById("razorpay_payment_id").value = response.razorpay_payment_id;
+            document.getElementById("razorpay_order_id").value = response.razorpay_order_id;
+            document.getElementById("razorpay_signature").value = response.razorpay_signature;
+            document.getElementById("payment-verify-form").submit();
+        },
+        modal: { ondismiss: function () { window.location.href = "{% url 'payment_cancel' booking.pk %}"; } }
+    };
+    const checkout = new Razorpay(options);
+    document.getElementById("rzp-button").addEventListener("click", function () { checkout.open(); });
+    window.addEventListener("load", function () { checkout.open(); });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,15 @@
+.env
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+staticfiles/
+.pytest_cache/
+.DS_Store
+visit_requests.txt
+# Uploaded media is ignored, but the bundled demo photos are kept
+media/*
+!media/pg_photos/
+media/pg_photos/*
+!media/pg_photos/*_pg.jpg

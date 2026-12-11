@@ -1,0 +1,10 @@
+{% extends "listings/base.html" %}
+{% block title %}Tenant Dashboard | StayFinder{% endblock %}
+{% block content %}
+<section class="page-head"><p class="eyebrow">TENANT WORKSPACE</p><h1>Tenant dashboard</h1><p>Explore affordable PGs with available beds.</p></section>
+<section class="cards">
+    {% for pg in pgs %}
+        <article class="pg-card"><div class="card-body"><h2><a href="{% url 'pg_detail' pg.pk %}">{{ pg.name }}</a></h2><p>{{ pg.locality }}</p><p class="price">₹{{ pg.monthly_rent }} <small>/ month</small></p><p>{{ pg.available_beds }} beds available</p></div></article>
+    {% empty %}<p class="empty-state">No available PGs at the moment.</p>{% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "listings/base.html" %}
+{% block title %}Booking #{{ booking.pk }} | StayFinder{% endblock %}
+{% block content %}
+<section class="form-card">
+    <p class="eyebrow">BOOKING #{{ booking.pk }}</p>
+    <h1>{{ booking.pg.name }}</h1>
+    <p>{{ booking.pg.locality.name }}, {{ booking.pg.locality.city }}</p>
+    <p>Token amount: <strong>₹{{ booking.token_amount }}</strong></p>
+    <p>Payment status: <span class="status status-{{ booking.status }}">{{ booking.get_status_display }}</span></p>
+    {% if booking.status == "pending" %}
+        {% if razorpay_ready %}
+            <form method="post" action="{% url 'create_checkout' booking.pk %}">
+                {% csrf_token %}
+                <button class="btn" type="submit">Proceed to Checkout</button>
+            </form>
+        {% else %}
+            <p class="muted">Razorpay is not configured yet. Add your Razorpay Test Mode keys to the .env file. Your pending booking is saved.</p>
+            {% if demo_payment_ready %}
+            <form method="post" action="{% url 'demo_payment' booking.pk %}">
+                {% csrf_token %}
+                <button class="btn secondary" type="submit">Complete with demo payment (testing only)</button>
+            </form>
+            {% endif %}
+        {% endif %}
+        <p><a href="{% url 'edit_booking' booking.pk %}">Edit booking</a></p>
+    {% elif booking.status == "paid" %}
+        <p class="muted">Your payment is verified and your booking is confirmed.</p>
+    {% endif %}
+    <p><a href="{% url 'my_bookings' %}">Back to My bookings</a></p>
+</section>
+{% endblock %}

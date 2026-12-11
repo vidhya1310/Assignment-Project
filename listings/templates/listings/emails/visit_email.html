@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>StayFinder visit confirmation</title></head>
+<body>
+    <h2>StayFinder</h2>
+    <p>Hello {{ visitor.visitor_name }},</p>
+    <p>Your visit request for <strong>{{ visitor.visit_date }}</strong> for <strong>{{ visitor.people_count }}</strong> person(s) has been received.</p>
+    <h3>Some available stays</h3>
+    <table border="1" cellpadding="8" cellspacing="0">
+        <thead><tr><th>PG name</th><th>Monthly rent</th></tr></thead>
+        <tbody>
+            {% for pg in pgs %}
+                <tr><td>{{ pg.name }}</td><td>₹{{ pg.monthly_rent }}</td></tr>
+            {% empty %}
+                <tr><td colspan="2">Our listings are being updated.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p>Thank you for choosing StayFinder.</p>
+</body>
+</html>

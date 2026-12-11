@@ -1,0 +1,39 @@
+{% extends "listings/base.html" %}
+{% block title %}My bookings | StayFinder{% endblock %}
+{% block content %}
+<section class="page-head">
+    <p class="eyebrow">YOUR STAYFINDER ACCOUNT</p>
+    <h1>My bookings</h1>
+    <p>Track your PG reservations and payment status.</p>
+</section>
+<div class="table-wrap">
+    <table>
+        <thead><tr><th>PG name</th><th>Locality</th><th>Token amount</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+        <tbody>
+            {% for booking in bookings %}
+                <tr>
+                    <td>{{ booking.pg.name }}</td>
+                    <td>{{ booking.pg.locality.name }}, {{ booking.pg.locality.city }}</td>
+                    <td>₹{{ booking.token_amount }}</td>
+                    <td><span class="status status-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+                    <td>{{ booking.created_at|date:"d M Y, h:i A" }}</td>
+                    <td class="booking-actions">
+                        <a class="btn btn-small" href="{% url 'booking_detail' booking.pk %}">View</a>
+                        {% if booking.status == "pending" %}
+                            <a class="btn btn-small btn-outline" href="{% url 'edit_booking' booking.pk %}">Edit</a>
+                        {% endif %}
+                        {% if booking.status != "paid" %}
+                            <form method="post" action="{% url 'remove_booking' booking.pk %}" onsubmit="return confirm('Are you sure you want to remove this booking?');" style="display:inline;">
+                                {% csrf_token %}
+                                <button class="btn btn-small btn-danger" type="submit">Remove</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="empty-cell">You do not have any bookings yet. <a href="{% url 'pg_list' %}">Explore PGs</a>.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

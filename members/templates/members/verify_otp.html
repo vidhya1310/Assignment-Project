@@ -1,0 +1,7 @@
+{% extends "listings/base.html" %}
+{% block title %}Verify OTP | StayFinder{% endblock %}
+{% block content %}
+<section class="form-card"><h1>Verify OTP</h1><p>Enter the 6-digit OTP. In local console email mode, check your CMD output.</p>
+    <form method="post">{% csrf_token %}<div class="field"><label for="id_otp">OTP</label>{{ form.otp }}{% for error in form.otp.errors %}<small class="error">{{ error }}</small>{% endfor %}</div><button class="btn" type="submit">Verify OTP</button></form>
+</section>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "listings/base.html" %}
+{% block title %}Edit Booking | StayFinder{% endblock %}
+{% block content %}
+<section class="form-card">
+    <p class="eyebrow">UPDATE YOUR RESERVATION</p>
+    <h1>Edit booking</h1>
+    <p>Current PG: <strong>{{ booking.pg.name }}</strong></p>
+    <p class="muted">You can change the selected PG while the booking is pending. Payment status and token amount will remain unchanged.</p>
+    <form method="post">
+        {% csrf_token %}
+        <label for="pg">Choose another available PG</label>
+        <select id="pg" name="pg" required>
+            {% for pg in available_pgs %}
+                <option value="{{ pg.pk }}" {% if pg.pk == booking.pg_id %}selected{% endif %}>
+                    {{ pg.name }} — {{ pg.locality.name }}, {{ pg.locality.city }} — ₹{{ pg.monthly_rent }}/month ({{ pg.available_beds }} beds)
+                </option>
+            {% empty %}
+                <option value="">No PGs currently available</option>
+            {% endfor %}
+        </select>
+        <div class="form-actions" style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;">
+            <button class="btn" type="submit" {% if not available_pgs %}disabled{% endif %}>Save Changes</button>
+            <a class="btn btn-outline" href="{% url 'my_bookings' %}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

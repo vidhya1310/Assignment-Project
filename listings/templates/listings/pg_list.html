@@ -1,0 +1,69 @@
+{% extends "listings/base.html" %}
+{% load static %}
+
+{% block title %}Find PGs | StayFinder{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <p class="eyebrow">EXPLORE ACCOMMODATIONS</p>
+    <h1>Find your perfect PG</h1>
+    <p>Search by PG name, locality or city and filter by budget.</p>
+</section>
+
+<form method="get" class="filter-form">
+    <input type="search" name="q" placeholder="Search PG or locality" value="{{ query }}" aria-label="Search PG or locality">
+    <select name="gender" aria-label="Residents">
+        <option value="">All residents</option>
+        <option value="Boys" {% if gender == "Boys" %}selected{% endif %}>Boys</option>
+        <option value="Girls" {% if gender == "Girls" %}selected{% endif %}>Girls</option>
+        <option value="Any" {% if gender == "Any" %}selected{% endif %}>Any</option>
+    </select>
+    <input type="number" name="max_price" min="0" placeholder="Maximum rent ₹" value="{{ max_price }}" aria-label="Maximum rent">
+    <button type="submit" class="btn">Search PGs</button>
+    <a class="btn secondary" href="{% url 'pg_list' %}">Clear</a>
+</form>
+
+<form class="csrf-token-form" hidden>{% csrf_token %}</form>
+<div id="msg" class="message" hidden></div>
+<section class="cards" aria-label="PG listings">
+    {% for pg in pgs %}
+        <article class="pg-card">
+            {% if pg.photo %}
+                <img src="{{ pg.photo.url }}" alt="{{ pg.name }}">
+            {% else %}
+                <div class="placeholder">StayFinder</div>
+            {% endif %}
+            <div class="card-body">
+                <span class="tag">{{ pg.get_gender_type_display }}</span>
+                <h2><a href="{% url 'pg_detail' pg.pk %}">{{ pg.name }}</a></h2>
+                <p>{{ pg.locality.name }}, {{ pg.locality.city }}</p>
+                <p class="price">₹{{ pg.monthly_rent }} <small>/ month</small></p>
+                <p><strong id="beds-{{ pg.pk }}">{{ pg.available_beds }}</strong> beds available</p>
+                {% if user.is_authenticated and perms.listings.change_pg and pg.owner_id == user.id %}
+                    <div class="bed-editor">
+                        <label for="bed-input-{{ pg.pk }}">Update beds</label>
+                        <input type="number" min="0" max="20" id="bed-input-{{ pg.pk }}" value="{{ pg.available_beds }}">
+                        <button type="button" class="btn secondary save-beds" data-pg-id="{{ pg.pk }}">Save beds</button>
+                    </div>
+                {% endif %}
+                <a class="text-link" href="{% url 'pg_detail' pg.pk %}">View details →</a>
+                {% if user.is_authenticated and perms.listings.change_pg and pg.owner_id == user.id %}
+                    <div class="form-actions">
+                        <a href="{% url 'edit_pg' pg.pk %}">Edit</a>
+                        <a href="{% url 'delete_pg' pg.pk %}">Delete</a>
+                    </div>
+                {% endif %}
+            </div>
+        </article>
+    {% empty %}
+        <div class="empty-state"><h2>No PGs found</h2><p>Try another search or clear your filters.</p></div>
+    {% endfor %}
+</section>
+{% if user.is_authenticated and perms.listings.add_pg %}
+    <p class="section-action"><a class="btn" href="{% url 'add_pg' %}">+ Add a PG listing</a></p>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'listings/js/beds.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "listings/base.html" %}
+{% block title %}Statistics | StayFinder{% endblock %}
+{% block content %}
+<section class="page-head"><p class="eyebrow">STAYFINDER OVERVIEW</p><h1>Platform statistics</h1><p>A quick overview of listings and bookings.</p></section>
+<div class="stat-row">
+    <div class="stat"><b>{{ data.total_pgs }}</b><span>PG listings</span></div>
+    <div class="stat"><b>{{ data.localities }}</b><span>Localities</span></div>
+    <div class="stat"><b>₹{{ data.average_rent|floatformat:0 }}</b><span>Average monthly rent</span></div>
+    <div class="stat"><b>{{ data.bookings }}</b><span>Bookings</span></div>
+</div>
+{% endblock %}

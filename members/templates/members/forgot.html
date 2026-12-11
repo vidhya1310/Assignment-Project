@@ -1,0 +1,7 @@
+{% extends "listings/base.html" %}
+{% block title %}Forgot Password | StayFinder{% endblock %}
+{% block content %}
+<section class="form-card"><h1>Forgot password</h1><p>Enter your registered email address to receive a reset OTP.</p>
+    <form method="post">{% csrf_token %}<div class="field"><label for="email">Email address</label><input id="email" type="email" name="email" required></div><button class="btn" type="submit">Send OTP</button></form>
+</section>
+{% endblock %}

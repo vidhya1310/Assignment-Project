@@ -1,0 +1,33 @@
+{% extends "listings/base.html" %}
+{% block title %}StayFinder | Find your stay{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <p class="eyebrow">YOUR PERFECT STAY, YOUR HAPPY PLACE</p>
+        <h1>Find a PG that feels like home.</h1>
+        <p>Explore PG accommodations, compare rents and reserve your next stay.</p>
+        <a class="btn" href="{% url 'pg_list' %}">Explore PGs</a>
+    </div>
+</section>
+<section class="section-heading">
+    <div><p class="eyebrow">HANDPICKED STAYS</p><h2>Featured PGs</h2></div>
+    <a href="{% url 'pg_list' %}">View all PGs →</a>
+</section>
+<section class="cards">
+    {% for pg in featured %}
+        <article class="pg-card">
+            {% if pg.photo %}<img src="{{ pg.photo.url }}" alt="{{ pg.name }}">
+            {% else %}<div class="placeholder">StayFinder</div>{% endif %}
+            <div class="card-body">
+                <span class="tag">{{ pg.get_gender_type_display }}</span>
+                <h2><a href="{% url 'pg_detail' pg.pk %}">{{ pg.name }}</a></h2>
+                <p>{{ pg.locality.name }}, {{ pg.locality.city }}</p>
+                <p class="price">₹{{ pg.monthly_rent }} <small>/ month</small></p>
+                <p>{{ pg.available_beds }} beds available</p>
+            </div>
+        </article>
+    {% empty %}
+        <div class="empty-state"><h2>Welcome to StayFinder</h2><p>No PG listings yet. Owners can sign up and add the first listing.</p></div>
+    {% endfor %}
+</section>
+{% endblock %}
